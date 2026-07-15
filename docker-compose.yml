@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: gameforge-db
+    environment:
+      POSTGRES_DB: gameforge
+      POSTGRES_USER: gameforge
+      POSTGRES_PASSWORD: gameforge123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gameforge-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gameforge-api
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://gameforge:gameforge123@postgres:5432/gameforge
+      JWT_SECRET: your-secret-key-change-in-production
+      PORT: 5000
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - gameforge-network
+    command: npm run dev
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gameforge-web
+    environment:
+      VITE_API_URL: http://localhost:5000
+    ports:
+      - "3000:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - gameforge-network
+    command: npm run dev
+
+volumes:
+  postgres_data:
+
+networks:
+  gameforge-network:
+    driver: bridge
