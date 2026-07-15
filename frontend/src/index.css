@@ -8,3 +8,23 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Адаптивный дизайн */
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 641px) {
+  body {
+    font-size: 15px;
+  }
+}
+
+/* TV адаптация */
+@media (min-width: 1920px) {
+  body {
+    font-size: 18px;
+  }
+}
